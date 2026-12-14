@@ -56,9 +56,17 @@ public sealed class ReadOnlySequenceStream : Stream
 		if (_remaining.IsEmpty)
 			return -1;
 
-		var value = _remaining.First.Span[0];
-		_remaining = _remaining.Slice(1);
-		return value;
+		foreach (var segment in _remaining)
+		{
+			if (segment.IsEmpty == false)
+			{
+				var value = segment.Span[0];
+				_remaining = _remaining.Slice(1);
+				return value;
+			}
+		}
+
+		return -1;
 	}
 
 #if !NETSTANDARD2_0
